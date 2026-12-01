@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<rect width="100%" height="100%" fill="#0f1115"/>
+<style>text{font-family:Arial,sans-serif}.title{font-size:34px;font-weight:bold;fill:#f5f7fa}.sub{font-size:19px;fill:#a0aab8}.head{font-size:24px;font-weight:bold;fill:#f8fafc}.body{font-size:19px;fill:#dce1e8}.pk{fill:#f6cd73}.fk{fill:#85c3ff}.rel{font-size:17px;font-weight:bold}</style>
+<text x="800" y="65" text-anchor="middle" class="title">ER-диаграмма — Планировщик игрового времени</text>
+<text x="800" y="108" text-anchor="middle" class="sub">Реляционная модель базы данных</text>
+<line x1="510" y1="320" x2="620" y2="320" stroke="#77aeff" stroke-width="4"/>
+<polygon points="620,320 605.2775681356645,328.5 605.2775681356645,311.5" fill="#77aeff"/>
+<line x1="1040" y1="330" x2="1090" y2="330" stroke="#77aeff" stroke-width="4"/>
+<polygon points="1090,330 1075.2775681356645,338.5 1075.2775681356645,321.5" fill="#77aeff"/>
+<line x1="300" y1="470" x2="300" y2="620" stroke="#63caa3" stroke-width="4"/>
+<polygon points="300,620 291.5,605.2775681356645 308.5,605.2775681356645" fill="#63caa3"/>
+<text x="565" y="290" text-anchor="middle" class="rel" fill="#77aeff">1 : N</text><text x="1065" y="300" text-anchor="middle" class="rel" fill="#77aeff">1 : N</text><text x="330" y="545" class="rel" fill="#63caa3">1 : 1</text>
+<rect x="90" y="190" width="420" height="280" rx="14" fill="#191d24" stroke="#5e6a7a" stroke-width="2"/>
+<path d="M104,190 H496 Q510,190 510,204 V244 H90 V204 Q90,190 104,190 Z" fill="#2b3441" stroke="#5e6a7a" stroke-width="2"/>
+<text x="300" y="224" text-anchor="middle" class="head">Users</text>
+<text x="110" y="278" class="pk">PK  user_id        INTEGER</text>
+<text x="110" y="309" class="body">    username       TEXT</text>
+<text x="110" y="340" class="body">    created_at     DATETIME</text>
+<rect x="620" y="190" width="420" height="280" rx="14" fill="#191d24" stroke="#5e6a7a" stroke-width="2"/>
+<path d="M634,190 H1026 Q1040,190 1040,204 V244 H620 V204 Q620,190 634,190 Z" fill="#2b3441" stroke="#5e6a7a" stroke-width="2"/>
+<text x="830" y="224" text-anchor="middle" class="head">Games</text>
+<text x="640" y="278" class="pk">PK  game_id        INTEGER</text>
+<text x="640" y="309" class="fk">FK  user_id        INTEGER</text>
+<text x="640" y="340" class="body">    title          TEXT</text>
+<text x="640" y="371" class="body">    color          TEXT</text>
+<text x="640" y="402" class="body">    cover_url      TEXT</text>
+<text x="640" y="433" class="body">    created_at     DATETIME</text>
+<rect x="1090" y="190" width="420" height="330" rx="14" fill="#191d24" stroke="#5e6a7a" stroke-width="2"/>
+<path d="M1104,190 H1496 Q1510,190 1510,204 V244 H1090 V204 Q1090,190 1104,190 Z" fill="#2b3441" stroke="#5e6a7a" stroke-width="2"/>
+<text x="1300" y="224" text-anchor="middle" class="head">Sessions</text>
+<text x="1110" y="278" class="pk">PK  session_id     INTEGER</text>
+<text x="1110" y="309" class="fk">FK  game_id        INTEGER</text>
+<text x="1110" y="340" class="body">    started_at     DATETIME</text>
+<text x="1110" y="371" class="body">    ended_at       DATETIME</text>
+<text x="1110" y="402" class="body">    planned_minutes INTEGER</text>
+<text x="1110" y="433" class="body">    played_minutes INTEGER</text>
+<text x="1110" y="464" class="body">    status         TEXT</text>
+<rect x="90" y="620" width="420" height="230" rx="14" fill="#191d24" stroke="#5e6a7a" stroke-width="2"/>
+<path d="M104,620 H496 Q510,620 510,634 V674 H90 V634 Q90,620 104,620 Z" fill="#2b3441" stroke="#5e6a7a" stroke-width="2"/>
+<text x="300" y="654" text-anchor="middle" class="head">Settings</text>
+<text x="110" y="708" class="pk">PK  settings_id    INTEGER</text>
+<text x="110" y="739" class="fk">FK  user_id        INTEGER</text>
+<text x="110" y="770" class="body">    daily_limit    INTEGER</text>
+<text x="110" y="801" class="body">    theme          TEXT</text>
+<text x="110" y="832" class="body">    sound_enabled  BOOLEAN</text>
+<text x="110" y="863" class="body">    notifications  BOOLEAN</text>
+<rect x="620" y="620" width="890" height="230" rx="14" fill="#16191f" stroke="#414b58" stroke-width="2"/>
+<text x="660" y="685" class="head">Обозначения</text>
+<text x="660" y="735" class="pk body">PK — первичный ключ</text><text x="660" y="778" class="fk body">FK — внешний ключ</text><text x="660" y="821" class="body">1 : N — один ко многим; 1 : 1 — один к одному</text>
+<text x="800" y="955" text-anchor="middle" class="sub">Пользователь хранит игры и настройки; каждая игра содержит историю сессий.</text>
+</svg>
