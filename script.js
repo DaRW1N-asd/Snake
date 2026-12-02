@@ -53,3 +53,63 @@ gameForm.addEventListener('submit', (event) => {
 
 gameTitle.addEventListener('input', () => { gameError.hidden = true; });
 renderGames();
+
+app.insertAdjacentHTML('beforeend', `
+  <section aria-labelledby="timer-title">
+    <h2 id="timer-title">Игровая сессия</h2>
+    <form id="limit-form">
+      <label>Лимит на следующую сессию
+        <select id="limit-mode">
+          <option value="5">5 минут</option>
+          <option value="15">15 минут</option>
+          <option value="30">30 минут</option>
+          <option value="60">60 минут</option>
+          <option value="custom">Свой лимит</option>
+        </select>
+      </label>
+      <label id="custom-label" hidden>Минуты
+        <input id="custom-limit" type="number" min="1" max="240" step="1" disabled>
+      </label>
+      <button>Сохранить лимит</button>
+    </form>
+    <p id="limit-error" role="status" hidden>Введите целое число от 1 до 240.</p>
+    <p id="next-limit" role="status"></p>
+    <div id="timer-controls"></div>
+  </section>
+`);
+
+const limitKey = 'time-manager.limit';
+const limitMode = document.querySelector('#limit-mode');
+const customLabel = document.querySelector('#custom-label');
+const customLimit = document.querySelector('#custom-limit');
+const limitError = document.querySelector('#limit-error');
+const nextLimit = document.querySelector('#next-limit');
+let limit = JSON.parse(localStorage.getItem(limitKey) ?? '{"mode":"15","minutes":15}');
+
+function showLimitMode() {
+  const custom = limitMode.value === 'custom';
+  customLabel.hidden = !custom;
+  customLimit.disabled = !custom;
+  limitError.hidden = true;
+}
+
+function renderNextLimit() {
+  nextLimit.textContent = `Следующая сессия · ${limit.minutes} мин`;
+}
+
+limitMode.value = limit.mode;
+if (limit.mode === 'custom') customLimit.value = limit.minutes;
+showLimitMode();
+renderNextLimit();
+
+limitMode.addEventListener('change', showLimitMode);
+document.querySelector('#limit-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const minutes = Number(limitMode.value === 'custom' ? customLimit.value : limitMode.value);
+  limitError.hidden = Number.isInteger(minutes) && minutes >= 1 && minutes <= 240;
+  if (!limitError.hidden) return;
+  limit = { mode: limitMode.value, minutes };
+  localStorage.setItem(limitKey, JSON.stringify(limit));
+  renderNextLimit();
+  app.dispatchEvent(new Event('limit-updated'));
+});
