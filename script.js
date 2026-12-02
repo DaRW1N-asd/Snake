@@ -113,3 +113,128 @@ document.querySelector('#limit-form').addEventListener('submit', (event) => {
   renderNextLimit();
   app.dispatchEvent(new Event('limit-updated'));
 });
+
+document.querySelector('#timer-controls').innerHTML = `
+  <form id="session-form">
+    <label>Игра <select id="session-game" required></select></label>
+    <button id="start-session">Начать сессию</button>
+  </form>
+  <output id="clock" aria-label="Оставшееся время"></output>
+  <div class="controls">
+    <button id="pause-session" disabled>Пауза</button>
+    <button id="end-session" disabled>Завершить</button>
+  </div>
+  <p id="timer-status" role="status" hidden></p>
+`;
+app.insertAdjacentHTML('beforeend', `
+  <section aria-labelledby="history-title">
+    <h2 id="history-title">История сессий</h2>
+    <p id="no-history">Завершённых сессий пока нет.</p>
+    <ul id="history"></ul>
+  </section>
+`);
+
+const historyKey = 'time-manager.history';
+const sessions = JSON.parse(localStorage.getItem(historyKey) ?? '[]');
+const gameSelect = document.querySelector('#session-game');
+const startButton = document.querySelector('#start-session');
+const pauseButton = document.querySelector('#pause-session');
+const endButton = document.querySelector('#end-session');
+const clock = document.querySelector('#clock');
+const timerStatus = document.querySelector('#timer-status');
+let activeSession = null;
+
+function formatTime(seconds) {
+  return [Math.floor(seconds / 60), seconds % 60].map((part) => String(part).padStart(2, '0')).join(':');
+}
+
+function renderGameChoices() {
+  const selected = gameSelect.value;
+  gameSelect.replaceChildren(new Option('Выберите игру', ''));
+  for (const game of games) gameSelect.add(new Option(game.title, game.title));
+  if (games.some((game) => game.title === selected)) gameSelect.value = selected;
+  startButton.disabled = Boolean(activeSession) || !gameSelect.value;
+}
+
+function renderHistory() {
+  const historyList = document.querySelector('#history');
+  document.querySelector('#no-history').hidden = sessions.length > 0;
+  historyList.replaceChildren();
+  for (const entry of sessions) {
+    const item = document.createElement('li');
+    const date = new Date(entry.endedAt).toLocaleString('ru-RU');
+    item.textContent = `${entry.title} · ${formatTime(entry.seconds)} · ${date}`;
+    historyList.append(item);
+  }
+}
+
+function remainingTime() {
+  return activeSession.deadline === null
+    ? activeSession.remaining
+    : Math.max(0, activeSession.deadline - Date.now());
+}
+
+function renderTimer() {
+  const seconds = activeSession ? Math.ceil(remainingTime() / 1000) : limit.minutes * 60;
+  clock.textContent = formatTime(seconds);
+  gameSelect.disabled = Boolean(activeSession);
+  startButton.disabled = Boolean(activeSession) || !gameSelect.value;
+  pauseButton.disabled = !activeSession;
+  pauseButton.textContent = activeSession?.deadline === null ? 'Продолжить' : 'Пауза';
+  endButton.disabled = !activeSession;
+}
+
+function finishSession(message) {
+  if (!activeSession) return;
+  const seconds = Math.floor((activeSession.duration - remainingTime()) / 1000);
+  const game = activeSession.game;
+  activeSession = null;
+  game.totalSeconds += seconds;
+  sessions.unshift({ title: game.title, seconds, endedAt: Date.now() });
+  localStorage.setItem(gamesKey, JSON.stringify(games));
+  localStorage.setItem(historyKey, JSON.stringify(sessions));
+  timerStatus.textContent = message;
+  timerStatus.hidden = false;
+  renderGames();
+  renderHistory();
+  renderTimer();
+}
+
+function updateTimer() {
+  if (activeSession && remainingTime() === 0) {
+    finishSession('Лимит исчерпан. Сессия сохранена.');
+    return;
+  }
+  renderTimer();
+}
+
+document.querySelector('#session-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const game = games.find((item) => item.title === gameSelect.value);
+  if (!game || activeSession) return;
+  const duration = limit.minutes * 60 * 1000;
+  activeSession = { game, duration, remaining: duration, deadline: Date.now() + duration };
+  timerStatus.hidden = true;
+  renderTimer();
+});
+
+pauseButton.addEventListener('click', () => {
+  if (!activeSession) return;
+  if (activeSession.deadline === null) {
+    activeSession.deadline = Date.now() + activeSession.remaining;
+  } else {
+    activeSession.remaining = remainingTime();
+    activeSession.deadline = null;
+  }
+  updateTimer();
+});
+
+endButton.addEventListener('click', () => finishSession('Сессия сохранена.'));
+gameSelect.addEventListener('change', renderTimer);
+app.addEventListener('games-updated', renderGameChoices);
+app.addEventListener('limit-updated', renderTimer);
+document.addEventListener('visibilitychange', updateTimer);
+setInterval(() => { if (activeSession) updateTimer(); }, 1000);
+renderGameChoices();
+renderHistory();
+renderTimer();
