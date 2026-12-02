@@ -1,0 +1,29 @@
+name: CI - Code Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Validate HTML structure
+        run: |
+          test -s index.html
+          grep -q '<!doctype html>' index.html
+          grep -q 'href="style.css"' index.html
+          grep -q 'src="script.js"' index.html
+      - name: Validate CSS file
+        run: test -s style.css
+      - name: Validate JavaScript file
+        run: test -s script.js
+      - name: Check JavaScript syntax
+        run: node --check script.js
