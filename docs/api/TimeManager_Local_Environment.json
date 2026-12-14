@@ -1,0 +1,55 @@
+{
+  "id": "2e091d87-f38d-4c5b-b9f1-aa04cb023caa",
+  "name": "Time manager Local",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:3060",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "username",
+      "value": "demo_player",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "password",
+      "value": "demo-password-123",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "session_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "created_session_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "missing_session_id",
+      "value": "99999",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}
