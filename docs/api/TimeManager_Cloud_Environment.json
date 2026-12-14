@@ -1,0 +1,55 @@
+{
+  "id": "6ba26202-96c6-4f33-83bb-ea564278220a",
+  "name": "Time manager Cloud",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "https://666b78cc-8743-4765-8c65-95e238409ac4.mock.pstmn.io",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "username",
+      "value": "demo_player",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "password",
+      "value": "demo-password-123",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "session_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "created_session_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "missing_session_id",
+      "value": "99999",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}
