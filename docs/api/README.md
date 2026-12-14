@@ -2,15 +2,21 @@
 
 Лабораторная работа № 6 «Тестирование API в Postman». Макет API планировщика игрового времени.
 
-## Запуск
+## Облачный Mock Server
 
-1. Из корня репозитория запустите `node docs/api/mock-server.cjs`. Адрес макета — `http://127.0.0.1:3060`.
-2. Импортируйте [коллекцию v2.1](TimeManager_API_Collection.json) и [окружение](TimeManager_Local_Environment.json) в Postman.
-3. Выберите окружение **Time manager Local**, откройте **Run collection** и запустите 15 запросов по порядку. Для локального адреса в Postman Web используйте Desktop Agent.
+Адрес сервера — [https://666b78cc-8743-4765-8c65-95e238409ac4.mock.pstmn.io](https://666b78cc-8743-4765-8c65-95e238409ac4.mock.pstmn.io). Фиксированная задержка — 500 мс.
 
-Запрос входа сохраняет `auth_token` и `user_id`, список сессий сохраняет `session_id`, создание сохраняет `created_session_id` для изменения и удаления. Вход и токен демонстрационные. Макет возвращает сохранённые ответы.
+1. Импортируйте [коллекцию Postman v2.1](TimeManager_API_Collection.json) и [облачное окружение](TimeManager_Cloud_Environment.json).
+2. Выберите окружение **Time manager Cloud**. Переменная `base_url` уже содержит адрес макета.
+3. Откройте **Run collection** и запустите все 15 запросов в исходном порядке.
 
-Для облачного Postman Mock Server создайте макет на основе коллекции и поставьте выданный адрес `https://…mock.pstmn.io` в переменную `base_url`. Заголовок `x-mock-response-name` выбирает конкретный сохранённый ответ.
+Вход сохраняет `auth_token` и `user_id`, список сессий сохраняет `session_id`, создание сохраняет `created_session_id` для изменения и удаления. Заголовок `x-mock-response-name` выбирает конкретный сохранённый ответ. Учётные данные и ответы демонстрационные.
+
+**Результат облачного прогона** — 15 запросов, 45 проверок пройдено, ошибок запросов и проваленных проверок нет. [Отчёт Collection Runner в рабочем пространстве](https://n-starczev-6421759.postman.co/workspace/e5b1101e-b48f-47c8-891d-ece74670fddd/run/60872965-15b97be5-7d24-475a-8b81-506ceb655964).
+
+## Локальный запуск
+
+Из корня репозитория выполните `node docs/api/mock-server.cjs`. Макет доступен по адресу `http://127.0.0.1:3060`. Импортируйте [локальное окружение](TimeManager_Local_Environment.json), выберите **Time manager Local** и запустите ту же коллекцию. В Postman Web для локального адреса нужен Desktop Agent.
 
 ## Методы и сценарии
 
@@ -23,4 +29,6 @@
 | DELETE | `/sessions/{id}` | Идентификатор в пути | 200 сессия удалена, 404 сессия не найдена |
 | GET | `/tags` | `deleted=true`, `deleted=false`, `deleted=unknown` | 200 список тегов, 400 неверный фильтр |
 
-Примеры ответов сохранены в **Examples**. Каждый сценарий проверяет HTTP-код, заголовок Content-Type и содержимое JSON. Локальная проверка по HTTP прошла для всех 15 сценариев и 45 проверок.
+Например, запрос `GET /sessions?status=active` с примером `No active sessions - 200` возвращает `200` и `{"sessions":[]}`. Запрос `PATCH /sessions/99999` с примером `Update missing session - 404` возвращает `404` и `{"error":"Session not found","code":"SESSION_NOT_FOUND"}`.
+
+Все примеры сохранены в **Examples**. Скрипты **Post-response** проверяют HTTP-код, заголовок Content-Type и содержимое JSON.
